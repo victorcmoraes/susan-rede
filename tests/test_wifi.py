@@ -51,3 +51,22 @@ def test_modo_normalizado():
 
 def test_modo_invalido_vira_observar():
     assert decide("xpto", False, False, 0)[0] is None
+
+
+class FakeSite:
+    """Site desligou o SSID, mas o override do AP continua dizendo True (comportamento real do Omada)."""
+    def get(self, path, version="v1"):
+        if path == "wireless-network/wlans":
+            return [{"wlanId": "W1", "name": "Default"}]
+        if path.startswith("wireless-network/wlans/W1/ssids"):
+            return {"data": [{"ssidId": "S1", "ssidEnable": False}, {"ssidId": "S2", "ssidEnable": True}]}
+        if path.startswith("aps/"):
+            return {"ssidOverrides": [{"ssidId": "S1", "ssidEnable": True}]}
+        raise AssertionError(path)
+
+
+def test_ssid_enabled_le_o_site_nao_o_override_do_ap():
+    from susan.wifi import ssid_enabled
+    assert ssid_enabled(FakeSite(), "S1") is False
+    assert ssid_enabled(FakeSite(), "S2") is True
+    assert ssid_enabled(FakeSite(), "S9") is None

@@ -3,7 +3,7 @@ import time
 from susan.main import run
 from susan.omada import OmadaError
 
-ENV = {"OMADA_GATEWAY_MAC": "GW", "OMADA_AP_MAC": "AP", "SSID_VOUCHER_ID": "S1",
+ENV = {"OMADA_GATEWAY_MAC": "GW", "SSID_VOUCHER_ID": "S1",
        "KNOWN_WIRED_JSON": '{"AA:AA:AA:AA:AA:10": "VoIP"}', "WIFI_MODO": "auto"}
 
 
@@ -20,12 +20,15 @@ class Fake:
                     {"name": "WAN/LAN2", "status": 1, "internetState": self.terrestre}]
         if path.startswith("clients"):
             return {"data": self.clients}
-        if path.startswith("aps/"):
-            return {"ssidOverrides": [{"ssidId": "S1", "ssidEnable": self.wifi}]}
+        if path == "wireless-network/wlans":
+            return [{"wlanId": "W1"}]
+        if path.startswith("wireless-network/wlans/W1/ssids"):
+            return {"data": [{"ssidId": "S1", "ssidEnable": self.wifi}]}
         raise AssertionError(path)
 
     def patch(self, path, body, version="v1"):
         self.patches.append((path, body))
+        self.wifi = body["ssidEnable"]
 
 
 def boom():
@@ -78,3 +81,21 @@ def test_roteador_offline_nao_mexe_no_wifi():
     fake = Fake(terrestre=0, wifi=False, router=0)
     state, code = run(lambda: fake, ENV, {})
     assert fake.patches == [] and code == 1 and "router_offline" in state["problems"]
+
+
+def test_desligado_no_site_nao_repete_patch():
+    fake = Fake(terrestre=1, wifi=True)
+    state = {}
+    for _ in range(5):
+        state, _ = run(lambda: fake, ENV, state)
+    assert len(fake.patches) == 1
+
+
+def test_no_mar_religa_depois_de_desligado():
+    fake = Fake(terrestre=1, wifi=True)
+    state = {}
+    for _ in range(3):
+        state, _ = run(lambda: fake, ENV, state)
+    fake.terrestre = 0
+    run(lambda: fake, ENV, state)
+    assert fake.patches[-1] == ("wireless-network/ssids/S1/enable", {"ssidEnable": True})

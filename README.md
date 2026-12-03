@@ -18,6 +18,6 @@ Depois de mudar, rode `Actions → susan → Run workflow` para aplicar na hora.
 
 ## Configuração
 
-Tudo sensível fica em secrets: `OMADA_BASE_URL`, `OMADA_ID`, `OMADA_SITE_ID`, `OMADA_CLIENT_ID`, `OMADA_CLIENT_SECRET`, `OMADA_GATEWAY_MAC`, `OMADA_AP_MAC`, `SSID_VOUCHER_ID`, `KNOWN_WIRED_JSON` (`{"MAC": "descrição"}`). O log é público e não mostra MAC, IP nem IDs.
+Tudo sensível fica em secrets: `OMADA_BASE_URL`, `OMADA_ID`, `OMADA_SITE_ID`, `OMADA_CLIENT_ID`, `OMADA_CLIENT_SECRET`, `OMADA_GATEWAY_MAC`, `SSID_VOUCHER_ID`, `KNOWN_WIRED_JSON` (`{"MAC": "descrição"}`). O log é público e não mostra MAC, IP nem IDs.
 
 Testes: `python -m pytest`.

@@ -42,11 +42,13 @@ def terrestre_online(api, gateway_mac):
     return None
 
 
-def ssid_enabled(api, ap_mac, ssid_id):
-    result = api.get(f"aps/{ap_mac}/override", version="v2") or {}
-    for item in result.get("ssidOverrides", []):
-        if item.get("ssidId") == ssid_id:
-            return bool(item.get("ssidEnable"))
+def ssid_enabled(api, ssid_id):
+    """Estado do SSID no site. Não usar o override do AP: ele continua True com a rede desligada."""
+    for wlan in api.get("wireless-network/wlans") or []:
+        page = api.get(f"wireless-network/wlans/{wlan.get('wlanId')}/ssids?page=1&pageSize=100") or {}
+        for item in page.get("data", []) if isinstance(page, dict) else page:
+            if item.get("ssidId") == ssid_id:
+                return bool(item.get("ssidEnable"))
     return None
 
 

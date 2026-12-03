@@ -27,7 +27,7 @@ def run(api_factory, env, state):
         problems = alerta.collect(api, env["OMADA_GATEWAY_MAC"], known)
         # Com o roteador offline o status da WAN é velho e o AP não recebe ordem: não mexe.
         online = None if "router_offline" in problems else wifi.terrestre_online(api, env["OMADA_GATEWAY_MAC"])
-        enabled = wifi.ssid_enabled(api, env["OMADA_AP_MAC"], env["SSID_VOUCHER_ID"])
+        enabled = wifi.ssid_enabled(api, env["SSID_VOUCHER_ID"])
         want, streak = wifi.decide(mode, online, enabled, streak)
         if mode == "observar":
             would, _ = wifi.decide("auto", online, enabled, state.get("streak", 0))

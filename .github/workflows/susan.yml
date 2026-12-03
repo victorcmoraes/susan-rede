@@ -28,7 +28,6 @@ jobs:
           OMADA_CLIENT_ID: ${{ secrets.OMADA_CLIENT_ID }}
           OMADA_CLIENT_SECRET: ${{ secrets.OMADA_CLIENT_SECRET }}
           OMADA_GATEWAY_MAC: ${{ secrets.OMADA_GATEWAY_MAC }}
-          OMADA_AP_MAC: ${{ secrets.OMADA_AP_MAC }}
           SSID_VOUCHER_ID: ${{ secrets.SSID_VOUCHER_ID }}
           KNOWN_WIRED_JSON: ${{ secrets.KNOWN_WIRED_JSON }}
           WIFI_MODO: ${{ vars.WIFI_MODO || 'observar' }}
