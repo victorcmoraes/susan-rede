@@ -16,8 +16,8 @@ class Fake:
         if path.startswith("devices"):
             return {"data": [{"type": "gateway", "status": self.router, "lastSeen": time.time() * 1000}]}
         if path.startswith("gateways/"):
-            return [{"name": "WAN1", "status": 1, "internetState": 1},
-                    {"name": "WAN/LAN2", "status": 1, "internetState": self.terrestre}]
+            return [{"name": "WAN1", "status": 1, "internetState": 1, "onlineDetection": 1},
+                    {"name": "WAN/LAN2", "status": 1, "internetState": 1, "onlineDetection": self.terrestre}]
         if path.startswith("clients"):
             return {"data": self.clients}
         if path == "wireless-network/wlans":

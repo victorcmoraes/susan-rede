@@ -36,9 +36,14 @@ def decide(mode, online, enabled, streak):
 
 
 def terrestre_online(api, gateway_mac):
+    """Resultado da online detection do roteador na WAN/LAN2.
+
+    Não usar internetState: em 03/12 ele ficou 1 por horas com a terrestre morta e o roteador já em failover.
+    """
     for port in api.get(f"gateways/{gateway_mac}/wan-status") or []:
         if port.get("name") == "WAN/LAN2":
-            return port.get("internetState") == 1
+            detection = port.get("onlineDetection")
+            return None if detection is None else detection == 1
     return None
 
 

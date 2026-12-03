@@ -70,3 +70,29 @@ def test_ssid_enabled_le_o_site_nao_o_override_do_ap():
     assert ssid_enabled(FakeSite(), "S1") is False
     assert ssid_enabled(FakeSite(), "S2") is True
     assert ssid_enabled(FakeSite(), "S9") is None
+
+
+class FakeWan:
+    def __init__(self, ports):
+        self.ports = ports
+
+    def get(self, path, version="v1"):
+        return self.ports
+
+
+def test_terrestre_morta_com_internetstate_1_conta_offline():
+    # Caso real de 03/12 16h15: internetState continuou 1, onlineDetection foi a 0 e o roteador fez failover.
+    from susan.wifi import terrestre_online
+    api = FakeWan([{"name": "WAN1", "internetState": 1, "onlineDetection": 1},
+                   {"name": "WAN/LAN2", "internetState": 1, "onlineDetection": 0}])
+    assert terrestre_online(api, "GW") is False
+
+
+def test_terrestre_viva():
+    from susan.wifi import terrestre_online
+    assert terrestre_online(FakeWan([{"name": "WAN/LAN2", "internetState": 1, "onlineDetection": 1}]), "GW") is True
+
+
+def test_terrestre_sem_campo_de_deteccao_e_sem_info():
+    from susan.wifi import terrestre_online
+    assert terrestre_online(FakeWan([{"name": "WAN/LAN2", "internetState": 1}]), "GW") is None
