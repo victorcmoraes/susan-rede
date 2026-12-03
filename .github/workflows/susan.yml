@@ -20,7 +20,7 @@ jobs:
           key: susan-state-${{ github.run_id }}
           restore-keys: susan-state-
       - name: Checar rede
-        run: python -m susan.main
+        run: python3 -m susan.main
         env:
           OMADA_BASE_URL: ${{ secrets.OMADA_BASE_URL }}
           OMADA_ID: ${{ secrets.OMADA_ID }}

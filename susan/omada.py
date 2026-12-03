@@ -1,4 +1,5 @@
 """Cliente mínimo da Omada Open API (stdlib)."""
+import http.client
 import json
 import os
 import urllib.error
@@ -32,7 +33,7 @@ class Omada:
                                      data=json.dumps(body).encode() if body is not None else None)
         try:
             data = json.loads(urllib.request.urlopen(req, timeout=30).read())
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:
             raise OmadaError(f"{method} falhou: {type(e).__name__}") from None
         if data.get("errorCode") != 0:
             raise OmadaError(f"{method} errorCode {data.get('errorCode')}")
