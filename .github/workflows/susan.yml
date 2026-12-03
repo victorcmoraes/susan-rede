@@ -1,0 +1,39 @@
+name: susan
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: susan
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: state.json
+          key: susan-state-${{ github.run_id }}
+          restore-keys: susan-state-
+      - name: Checar rede
+        run: python -m susan.main
+        env:
+          OMADA_BASE_URL: ${{ secrets.OMADA_BASE_URL }}
+          OMADA_ID: ${{ secrets.OMADA_ID }}
+          OMADA_SITE_ID: ${{ secrets.OMADA_SITE_ID }}
+          OMADA_CLIENT_ID: ${{ secrets.OMADA_CLIENT_ID }}
+          OMADA_CLIENT_SECRET: ${{ secrets.OMADA_CLIENT_SECRET }}
+          OMADA_GATEWAY_MAC: ${{ secrets.OMADA_GATEWAY_MAC }}
+          OMADA_AP_MAC: ${{ secrets.OMADA_AP_MAC }}
+          SSID_VOUCHER_ID: ${{ secrets.SSID_VOUCHER_ID }}
+          KNOWN_WIRED_JSON: ${{ secrets.KNOWN_WIRED_JSON }}
+          WIFI_MODO: ${{ vars.WIFI_MODO || 'observar' }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: state.json
+          key: susan-state-${{ github.run_id }}
